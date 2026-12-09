@@ -70,7 +70,6 @@ FPIC :=
 endif
 
 FFLG   := $(FFLAGS)   $(FPIC)
-CFLG   := $(CFLAGS)   $(FPIC)
 CXXFLG := $(CXXFLAGS) $(FPIC)
 
 
@@ -165,11 +164,11 @@ $(OBJDIR)/%.o: %.F90 | check
 # ---------------------------------------------------------------------------
 
 $(OBJDIR)/%.o: %.cpp | check
-	$(CXX) $(CPP) $(CFLG) -c $< -o $@ \
+	$(CXX) $(CPPFLAGS) $(CXXFLG) -c $< -o $@ \
 		$(CDEF) $(CINC)
 
 $(OBJDIR)/%.o: %.cxx | check
-	$(CXX) $(CPP) $(CXXFLG) -c $< -o $@ \
+	$(CXX) $(CPPFLAGS) $(CXXFLG) -c $< -o $@ \
 		$(CDEF) $(CINC)
 
 
