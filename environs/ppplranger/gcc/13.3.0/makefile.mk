@@ -21,17 +21,11 @@ RANGER_FLG = -mtune=generic
 
 # Fortran flags
 FFLAGS_OPT = -c -g -O2 -m64 \
-	-fallow-argument-mismatch \
-	-fallow-invalid-boz \
-	-fno-range-check \
 	-fdollar-ok \
 	$(FPIC) $(RANGER_FLG)
 
 FFLAGS_DBG = -c -g -O0 -m64 \
 	-ffpe-trap=invalid,zero,overflow \
-	-fallow-argument-mismatch \
-	-fallow-invalid-boz \
-	-fno-range-check \
 	-fdollar-ok \
 	-finit-local-zero \
 	-fbacktrace \

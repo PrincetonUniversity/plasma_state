@@ -17,10 +17,7 @@
     permissions; calling process must have read access of course.
 
 */
-int F77NAME(cccopy)(cinput,coutput)
-
-     const char *cinput;
-     const char *coutput;
+int F77NAME(cccopy)(const char *cinput, const char *coutput)
 { 
   int mystatus, done, numread; 
  
@@ -82,7 +79,9 @@ int F77NAME(cccopy)(cinput,coutput)
   while ( !done ) {
     numread = read( infd, buf, BUFSIZE );
     if ( numread > 0 ) {
-      write( outfd, buf, numread );
+      if (write( outfd, buf, numread ) < 0) {
+        /* Historical behavior: a short or failed write does not abort the copy. */
+      }
     }
     else {
       close( infd );

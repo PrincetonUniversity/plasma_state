@@ -30,7 +30,7 @@ LIBSO := $(LIBDIR)/lib$(NAME).so
 # Modules and sources
 # ---------------------------------------------------------------------------
 
-MODS := plasma_state_xpobj.mod
+MODS := plasma_state_xpobj.mod ps_update_scope_data.mod
 
 SRCM := $(MODS:%.mod=%.f90)
 SRCF := $(SRCM) $(filter-out $(SRCM),$(wildcard *.f90))

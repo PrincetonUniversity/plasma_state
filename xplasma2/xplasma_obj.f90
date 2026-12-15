@@ -15422,6 +15422,8 @@ module xplasma_obj
       integer :: id_xmom2d,ier
       integer, dimension(:), pointer :: idata
       real*8, dimension(:), pointer :: r8buf
+      real*8, allocatable :: tmp(:)
+      integer :: ncopy, i0
 
       type (xmom2d), pointer :: m
 
@@ -15437,12 +15439,28 @@ module xplasma_obj
       call xplasma_blackBox_retrieve(s,id_xmom2d,ier, &
            ia_ptr=idata,r8a_ptr=r8buf)
 
-      call xpblind_copy(4*m%ksurf,m%xrho,r8buf(1))
+      ! Rank-1 sections: xpblind_copy's dummies are explicit-shape vectors.
+      ! reshape follows Fortran array-element order, same as the previous
+      ! sequence association of the whole higher-rank arrays.
+      allocate(tmp(4*(m%kmom+1)*m%ksurf))
 
-      call xpblind_copy(4*(m%kmom+1)*m%ksurf,m%sxrmmc,r8buf(idata(3)))
-      call xpblind_copy(4*(m%kmom+1)*m%ksurf,m%sxrmms,r8buf(idata(4)))
-      call xpblind_copy(4*(m%kmom+1)*m%ksurf,m%sxzmmc,r8buf(idata(5)))
-      call xpblind_copy(4*(m%kmom+1)*m%ksurf,m%sxzmms,r8buf(idata(6)))
+      ncopy = 4*m%ksurf
+      tmp(1:ncopy) = reshape(m%xrho, [ncopy])
+      call xpblind_copy(ncopy, tmp(1:ncopy), r8buf(1:ncopy))
+
+      ncopy = 4*(m%kmom+1)*m%ksurf
+      i0 = idata(3)
+      tmp(1:ncopy) = reshape(m%sxrmmc, [ncopy])
+      call xpblind_copy(ncopy, tmp(1:ncopy), r8buf(i0:i0+ncopy-1))
+      i0 = idata(4)
+      tmp(1:ncopy) = reshape(m%sxrmms, [ncopy])
+      call xpblind_copy(ncopy, tmp(1:ncopy), r8buf(i0:i0+ncopy-1))
+      i0 = idata(5)
+      tmp(1:ncopy) = reshape(m%sxzmmc, [ncopy])
+      call xpblind_copy(ncopy, tmp(1:ncopy), r8buf(i0:i0+ncopy-1))
+      i0 = idata(6)
+      tmp(1:ncopy) = reshape(m%sxzmms, [ncopy])
+      call xpblind_copy(ncopy, tmp(1:ncopy), r8buf(i0:i0+ncopy-1))
 
       r8buf(idata(7):idata(10)+m%kmom)=0
 
@@ -15454,6 +15472,8 @@ module xplasma_obj
       integer :: id_xmom2d,ier
       integer, dimension(:), pointer :: idata
       real*8, dimension(:), pointer :: r8buf
+      real*8, allocatable :: tmp(:)
+      integer :: ncopy, i0
 
       type (xmom2d), pointer :: m
 
@@ -15480,12 +15500,25 @@ module xplasma_obj
 
       call xpmom_alloc(m)
 
-      call xpblind_copy(4*m%ksurf,r8buf(1),m%xrho)
+      allocate(tmp(4*(m%kmom+1)*m%ksurf))
 
-      call xpblind_copy(4*(m%kmom+1)*m%ksurf,r8buf(idata(3)),m%sxrmmc)
-      call xpblind_copy(4*(m%kmom+1)*m%ksurf,r8buf(idata(4)),m%sxrmms)
-      call xpblind_copy(4*(m%kmom+1)*m%ksurf,r8buf(idata(5)),m%sxzmmc)
-      call xpblind_copy(4*(m%kmom+1)*m%ksurf,r8buf(idata(6)),m%sxzmms)
+      ncopy = 4*m%ksurf
+      call xpblind_copy(ncopy, r8buf(1:ncopy), tmp(1:ncopy))
+      m%xrho = reshape(tmp(1:ncopy), shape(m%xrho))
+
+      ncopy = 4*(m%kmom+1)*m%ksurf
+      i0 = idata(3)
+      call xpblind_copy(ncopy, r8buf(i0:i0+ncopy-1), tmp(1:ncopy))
+      m%sxrmmc = reshape(tmp(1:ncopy), shape(m%sxrmmc))
+      i0 = idata(4)
+      call xpblind_copy(ncopy, r8buf(i0:i0+ncopy-1), tmp(1:ncopy))
+      m%sxrmms = reshape(tmp(1:ncopy), shape(m%sxrmms))
+      i0 = idata(5)
+      call xpblind_copy(ncopy, r8buf(i0:i0+ncopy-1), tmp(1:ncopy))
+      m%sxzmmc = reshape(tmp(1:ncopy), shape(m%sxzmmc))
+      i0 = idata(6)
+      call xpblind_copy(ncopy, r8buf(i0:i0+ncopy-1), tmp(1:ncopy))
+      m%sxzmms = reshape(tmp(1:ncopy), shape(m%sxzmms))
 
     end subroutine xpmom_fetch
 
@@ -17512,7 +17545,7 @@ module xplasma_obj
 
                call xplasma_build_ict1(ispline,ideriv1,ict)
 
-               call pc1fcn(ict,inx,inx,ans(1,i), &
+               call pc1fcn(ict,inx,inx,ans(:,i), &
                     ix1,dxn1,hx1,hxi1, &
                     fspl,inx1)
 
@@ -17522,7 +17555,7 @@ module xplasma_obj
 
                call xplasma_build_ict1(ispline,ideriv1,ict)
 
-               call herm1fcn(ict,inx,inx,ans(1,i), &
+               call herm1fcn(ict,inx,inx,ans(:,i), &
                     ix1,dxn1,hx1,hxi1, &
                     fspl,inx1)
 
@@ -17532,7 +17565,7 @@ module xplasma_obj
 
                call xplasma_build_ict1(ispline,ideriv1,ict)
 
-               call fvspline(ict,inx,inx,ans(1,i), &
+               call fvspline(ict,inx,inx,ans(:,i), &
                     ix1,dxn1,hx1,hxi1, &
                     fspl,inx1)
 
@@ -17553,7 +17586,7 @@ module xplasma_obj
 
                call xplasma_build_ict2(ispline,ideriv1,ideriv2,ict)
 
-               call pc2fcn(ict,inx,inx,ans(1,i), &
+               call pc2fcn(ict,inx,inx,ans(:,i), &
                     ix1,ix2,dxn1,dxn2,hx1,hxi1,hx2,hxi2, &
                     fspl,inx1,inx2)
 
@@ -17563,7 +17596,7 @@ module xplasma_obj
 
                call xplasma_build_ict2(ispline,ideriv1,ideriv2,ict)
 
-               call herm2fcn(ict,inx,inx,ans(1,i), &
+               call herm2fcn(ict,inx,inx,ans(:,i), &
                     ix1,ix2,dxn1,dxn2,hx1,hxi1,hx2,hxi2, &
                     fspl,inx1,inx2)
 
@@ -17573,7 +17606,7 @@ module xplasma_obj
 
                call xplasma_build_ict2(ispline,ideriv1,ideriv2,ict)
 
-               call fvbicub(ict,inx,inx,ans(1,i), &
+               call fvbicub(ict,inx,inx,ans(:,i), &
                     ix1,ix2,dxn1,dxn2,hx1,hxi1,hx2,hxi2, &
                     fspl,inx1,inx2)
 
@@ -17596,7 +17629,7 @@ module xplasma_obj
                   endif
                enddo
 
-               call fvintrp2d(ict,inx,inx,ans(1,i), &
+               call fvintrp2d(ict,inx,inx,ans(:,i), &
                     ix1,ix2,dxn1,dxn2,hx1,hxi1,hx2,hxi2, &
                     hspline,fspl,icoeff,inxa(1),inxa(2))
             endif
@@ -17617,7 +17650,7 @@ module xplasma_obj
 
                call xplasma_build_ict3(ispline,ideriv1,ideriv2,ideriv3,ict)
 
-               call pc3fcn(ict,inx,inx,ans(1,i), &
+               call pc3fcn(ict,inx,inx,ans(:,i), &
                     ix1,ix2,ix3,dxn1,dxn2,dxn3, &
                     hx1,hxi1,hx2,hxi2,hx3,hxi3, &
                     fspl,inx1,inx2,inx3)
@@ -17628,7 +17661,7 @@ module xplasma_obj
 
                call xplasma_build_ict3(ispline,ideriv1,ideriv2,ideriv3,ict)
 
-               call herm3fcn(ict,inx,inx,ans(1,i), &
+               call herm3fcn(ict,inx,inx,ans(:,i), &
                     ix1,ix2,ix3,dxn1,dxn2,dxn3, &
                     hx1,hxi1,hx2,hxi2,hx3,hxi3, &
                     fspl,inx1,inx2,inx3)
@@ -17639,7 +17672,7 @@ module xplasma_obj
 
                call xplasma_build_ict3(ispline,ideriv1,ideriv2,ideriv3,ict)
 
-               call fvtricub(ict,inx,inx,ans(1,i), &
+               call fvtricub(ict,inx,inx,ans(:,i), &
                     ix1,ix2,ix3,dxn1,dxn2,dxn3, &
                     hx1,hxi1,hx2,hxi2,hx3,hxi3, &
                     fspl,inx1,inx2,inx3)
@@ -17664,7 +17697,7 @@ module xplasma_obj
                   endif
                enddo
 
-               call fvintrp3d(ict,inx,inx,ans(1,i), &
+               call fvintrp3d(ict,inx,inx,ans(:,i), &
                     ix1,ix2,ix3,dxn1,dxn2,dxn3, &
                     hx1,hxi1,hx2,hxi2,hx3,hxi3, &
                     hspline,fspl,icoeff,inxa(1),inxa(2),inxa(3))

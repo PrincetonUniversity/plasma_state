@@ -17,15 +17,15 @@ SUBROUTINE scrfixaraydes
   do n=1,ntor
     nn(n) = (nn0 + (n-1))*nfp
   end do
-  do 40 m=1,mpolx
+  do m=1,mpolx
     mm(m)=m-1
-    do 40 n=1,ntor
-      if(mm(m).eq.0 .and. nn(n) .lt. 0) go to 40
+    do n=1,ntor
+      if(mm(m).eq.0 .and. nn(n) .lt. 0) cycle
       l=l+1
-30    continue
       m1(l)=mm(m)
       n1(l)=nn(n)
-40 continue
+    end do
+  end do
   mpnt=l
   dnorm=two/nthetax
   do m=1,mpolx

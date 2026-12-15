@@ -2,7 +2,8 @@ $(OBJDIR)/plasma_state_xpobj.o : plasma_state_xpobj.f90
 $(OBJDIR)/ps_register_state.o : ps_register_state.f90 $(OBJDIR)/plasma_state_xpobj.o 
 $(OBJDIR)/ps_2dx_prof_store.o : ps_2dx_prof_store.f90 $(OBJDIR)/plasma_state_xpobj.o 
 $(OBJDIR)/ps_get_integ.o : ps_get_integ.f90 $(OBJDIR)/plasma_state_xpobj.o 
-$(OBJDIR)/ps_xload_check.o : ps_xload_check.f90 $(OBJDIR)/plasma_state_xpobj.o 
+$(OBJDIR)/ps_update_scope_data.o : ps_update_scope_data.f90 
+$(OBJDIR)/ps_xload_check.o : ps_xload_check.f90 $(OBJDIR)/plasma_state_xpobj.o $(OBJDIR)/ps_update_scope_data.o 
 $(OBJDIR)/ps_rzsurf_sdata.o : ps_rzsurf_sdata.f90 $(OBJDIR)/plasma_state_xpobj.o 
 $(OBJDIR)/ps_intrp2.o : ps_intrp2.f90 $(OBJDIR)/plasma_state_xpobj.o 
 $(OBJDIR)/ps_intrp1s.o : ps_intrp1s.f90 $(OBJDIR)/plasma_state_xpobj.o 

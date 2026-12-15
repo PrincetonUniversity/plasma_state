@@ -120,7 +120,7 @@ subroutine ur_cstate_zeff_check(isel)
      !  allocate and initialize arrays
 
      if(inrho.eq.0) then
-        call uermsg('ur_cstate_zeff_check: no such grid.',0)
+        call uermsg('ur_cstate_zeff_check: no such grid.',' ',0)
         cycle
      endif
 
@@ -173,13 +173,13 @@ subroutine ur_cstate_zeff_check(isel)
 
      call ps_rho_rezone(my_rho,sss(i)%id_ns(0),ne,ierr, state=sss(i))
      if(ierr.ne.0) then
-        call uermsg('ur_cstate_zeff_check: error during rezoning.',0)
+        call uermsg('ur_cstate_zeff_check: error during rezoning.',' ',0)
         cycle
      endif
 
      call ps_rho_rezone(my_rho,sss(i)%id_Zeff,Zeff,ierr, state=sss(i))
      if(ierr.ne.0) then
-        call uermsg('ur_cstate_zeff_check: error during rezoning.',0)
+        call uermsg('ur_cstate_zeff_check: error during rezoning.',' ',0)
         cycle
      endif
 
@@ -222,7 +222,7 @@ subroutine ur_cstate_zeff_check(isel)
      enddo
 
      if(ierr.ne.0) then
-        call uermsg('ur_cstate_zeff_check: error during rezoning.',0)
+        call uermsg('ur_cstate_zeff_check: error during rezoning.',' ',0)
         cycle
      endif
 
