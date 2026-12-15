@@ -17,9 +17,16 @@ endif
 
 AR = ar rcs
 
+# Machine-specific options (optimization level, -march/-mtune, ...) are not set here, since this
+# is the generic environment and its libraries must run on any x86-64 host.  Set them locally in
+# the environment variable PLASMA_STATE_LOCAL_FLAGS before running make, for example
+#   export PLASMA_STATE_LOCAL_FLAGS="-O3 -march=znver2 -mtune=znver2"
+# They are appended to the optimized Fortran, C and C++ flags (a later -O overrides -O2) and are
+# not used in debug builds.
+PLASMA_STATE_LOCAL_FLAGS ?=
+
 # Fortran flags
-# znver2 matches the Ryzen 9 3950X (AVX2 and FMA). Debug keeps the FP traps.
-FFLAGS_OPT = -c -g -O3 -m64 -march=znver2 -mtune=znver2 -fdollar-ok $(FPIC)
+FFLAGS_OPT = -c -g -O2 -m64 -ffpe-trap=invalid,zero,overflow -fdollar-ok $(FPIC) $(PLASMA_STATE_LOCAL_FLAGS)
 FFLAGS_DBG = -c -g -O0 -m64 -ffpe-trap=invalid,zero,overflow -fdollar-ok $(FPIC)
 ifeq ($(DEBUG),0)
 	FFLAGS = $(FFLAGS_OPT)
@@ -35,9 +42,9 @@ L_FLIBS = -L$(FLIBROOT)/lib -lgfortran -lm
 
 
 # C/C++ flags
-CFLAGS_OPT = -c -g -O3 -m64 -march=znver2 -mtune=znver2 $(FPIC)
+CFLAGS_OPT = -c -g -O2 -m64 $(FPIC) $(PLASMA_STATE_LOCAL_FLAGS)
 CFLAGS_DBG = -c -g -O0 -m64 $(FPIC)
-CXXFLAGS_OPT = -c -g -O3 -m64 -march=znver2 -mtune=znver2 $(FPIC)
+CXXFLAGS_OPT = -c -g -O2 -m64 $(FPIC) $(PLASMA_STATE_LOCAL_FLAGS)
 CXXFLAGS_DBG = -c -g -O0 -m64 $(FPIC)
 ifeq ($(DEBUG),0)
 	CFLAGS = $(CFLAGS_OPT)
