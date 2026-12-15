@@ -36,6 +36,9 @@ subroutine eqi_bbox(zrhoi, zBmin,zchiBmin, zBmax,zchiBmax, ierr)
   REAL*8 zrhovec(nsrch1),zbvec(nsrch1,2)
 
   logical imask,axisymm
+  logical :: imask1(1)
+  real*8 :: zchia(1), zchib(1), zchiroot(1)
+  real*8 :: zrhoin(1,1), zbout(1,1)
 
   real*8, parameter :: C2PI = 6.2831853071795862D+00
   real*8, parameter :: ZERO = 0.0d0
@@ -120,18 +123,30 @@ subroutine eqi_bbox(zrhoi, zBmin,zchiBmin, zBmax,zchiBmax, ierr)
 
   do i=1,nsrch
      if(zB(1,i).gt.ZERO .and. zB(1,i+1).lt.ZERO) then
-        call zridderx(1,imask,zchi(i),zchi(i+1),zeps,zeta, &
-             feq_Bmmx,zchimmx,ierr, 1,zrho,1,ztmp,1)
+        imask1(1)=imask
+        zchia(1)=zchi(i)
+        zchib(1)=zchi(i+1)
+        zrhoin(1,1)=zrho
+        call zridderx(1,imask1,zchia,zchib,zeps,zeta, &
+             feq_Bmmx,zchiroot,ierr, 1,zrhoin,1,zbout,1)
         if(ierr.ne.0) return
+        zchimmx=zchiroot(1)
+        ztmp=zbout(1,1)
         if(ztmp.gt.zBmax) then
            zBmax=ztmp
            zchiBmax=zchimmx
         endif
      endif
      if(zB(1,i).lt.ZERO .and. zB(1,i+1).gt.ZERO) then
-        call zridderx(1,imask,zchi(i),zchi(i+1),zeps,zeta, &
-             feq_Bmmx,zchimmx,ierr, 1,zrho,1,ztmp,1)
+        imask1(1)=imask
+        zchia(1)=zchi(i)
+        zchib(1)=zchi(i+1)
+        zrhoin(1,1)=zrho
+        call zridderx(1,imask1,zchia,zchib,zeps,zeta, &
+             feq_Bmmx,zchiroot,ierr, 1,zrhoin,1,zbout,1)
         if(ierr.ne.0) return
+        zchimmx=zchiroot(1)
+        ztmp=zbout(1,1)
         if(ztmp.lt.zBmin) then
            zBmin=ztmp
            zchiBmin=zchimmx

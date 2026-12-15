@@ -8,8 +8,7 @@
  
 #include "f77name.h"
  
-int F77NAME(cdelete)(fname)
-     char* fname;    /* name of file to delete */
+int F77NAME(cdelete)(char *fname)
 {
   int istat;
  

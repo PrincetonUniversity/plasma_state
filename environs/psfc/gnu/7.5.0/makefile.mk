@@ -25,8 +25,8 @@ FC = mpif90
 FC90 = $(FC)
 MPI_FC = mpif90
 
-FFLAGS_OPT = -c -g -O2 -m64 -ffpe-trap=invalid,zero,overflow -fno-range-check -fdollar-ok $(FPIC)
-FFLAGS_DBG = -c -g -O0 -m64 -ffpe-trap=invalid,zero,overflow -fno-range-check -fdollar-ok $(FPIC)
+FFLAGS_OPT = -c -g -O2 -m64 -ffpe-trap=invalid,zero,overflow -fdollar-ok $(FPIC)
+FFLAGS_DBG = -c -g -O0 -m64 -ffpe-trap=invalid,zero,overflow -fdollar-ok $(FPIC)
 ifeq ($(DEBUG),0)
 	FFLAGS = $(FFLAGS_OPT)
 else

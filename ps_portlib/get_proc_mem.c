@@ -61,13 +61,15 @@ void get_proc_mem_(float *v_mem, float *r_mem)
    }
 
    fd = fopen(stat_file, "r");
-   fscanf(fd, "%d%s%s%d%d%d%d%d%u%u%u%u%u%d%d%d%d%d%d%u%u%u%g%u%u",
+   if (fscanf(fd, "%d%s%s%d%d%d%d%d%lu%lu%lu%lu%lu%d%d%d%d%d%d%lu%lu%u%g%lu%lu",
          &pid2, comm, state, &ppid, &pgrp, &session, &tty, &tpgid,
          &flags, &minflt, &cminflt, &majflt, &cmajflt,
          &utime, &stime, &cutime, &cstime, &counter, &priority,
          &timeout, &itrealvalue,
          &starttime,
-         &vsize, &rss, &rlim);
+         &vsize, &rss, &rlim) < 1) {
+      /* Historical behavior: continue with whatever fields were parsed. */
+   }
    fclose(fd);
  
 #ifdef STANDALONE

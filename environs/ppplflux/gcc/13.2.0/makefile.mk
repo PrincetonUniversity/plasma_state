@@ -54,8 +54,6 @@ AR = ar rcs
 FFLAGS_COMMON := \
 	-c \
 	-m64 \
-	-fallow-argument-mismatch \
-	-fno-range-check \
 	-fdollar-ok \
 	$(FPIC)
 

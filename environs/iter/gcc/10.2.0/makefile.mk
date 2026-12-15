@@ -18,8 +18,8 @@ endif
 AR = ar rcs
 
 # Fortran flags
-FFLAGS_OPT = -c -g -O2 -m64 -ffpe-trap=invalid,zero,overflow -fallow-argument-mismatch -fallow-invalid-boz -fno-range-check -fdollar-ok $(FPIC)
-FFLAGS_DBG = -c -g -O0 -m64 -ffpe-trap=invalid,zero,overflow -fallow-argument-mismatch -fallow-invalid-boz -fno-range-check -fdollar-ok $(FPIC)
+FFLAGS_OPT = -c -g -O2 -m64 -ffpe-trap=invalid,zero,overflow -fdollar-ok $(FPIC)
+FFLAGS_DBG = -c -g -O0 -m64 -ffpe-trap=invalid,zero,overflow -fdollar-ok $(FPIC)
 ifeq ($(DEBUG),0)
 	FFLAGS = $(FFLAGS_OPT)
 else

@@ -6,6 +6,7 @@ subroutine ps_xload_check(ss,iout,icheck,ierr)
 
   use plasma_state_definition_mod
   use plasma_state_xpobj  ! XPLASMA2 state object definitions
+  use ps_update_scope_data ! optional restriction of the change detection
   implicit NONE
 
   TYPE (plasma_state) :: ss     ! state instance from which to load
@@ -86,7 +87,12 @@ subroutine ps_xload_check(ss,iout,icheck,ierr)
      !           or stored.
 
      if(ps_debug.ge.2) write(iout,*) ' call plasma_state_hash_code()...'
-     call plasma_state_hash_code(ss,ps_cc_all,ierr); call ckerr(ierr)
+     if(ps_update_scope_active) then
+        ! restricted change detection requested by the caller (see ps_update_scope_data)
+        call plasma_state_hash_code(ss,ps_update_scope_cclist(1:ps_ccount),ierr); call ckerr(ierr)
+     else
+        call plasma_state_hash_code(ss,ps_cc_all,ierr); call ckerr(ierr)
+     endif
      if(ierr.ne.0) exit
 
      if((ss%nrho_eq.eq.0).or.(ss%nth_eq.eq.0)) call ps_reset_mhdeq_hash(ss)

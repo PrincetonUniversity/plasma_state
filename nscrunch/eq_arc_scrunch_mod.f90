@@ -61,7 +61,8 @@ contains
     integer, dimension(3) :: ict_der1 = (/ 0, 1, 0 /)
 
     real(fp) :: w0(10),th0(10),wvec(10),thvec(10)  ! for integration of L(TH)
-    real(fp) :: drdth(10),dzdth(10),dldth,thzero,zlsum,zdum
+    real(fp) :: drdth(10),dzdth(10),dldth,thzero,zlsum
+    real(fp) :: th1pt(1), fout(1), zin1(1)
 
     logical, dimension(:), allocatable :: imask
     real(fp), dimension(:), allocatable :: ltarg,thfnd,th1,th2,zdumma
@@ -262,9 +263,11 @@ contains
       thzero=thmap(ifound)
     else
 
+      zin1(1) = Zaxis
       call zridderx(1, imask, tha_pkg(izero,1), tha_pkg(izero+1,1), &
-           eps, eta, eq_arc_fmidplane, thzero, ier, &
-           1,Zaxis,1,Zdum,0)
+           eps, eta, eq_arc_fmidplane, th1pt, ier, &
+           1,zin1,1,fout,0)
+      thzero = th1pt(1)
 
     endif
     if(ier.ne.0) then
@@ -272,11 +275,15 @@ contains
       return
     endif
 
-    call spvec(ict_eval,1,thzero,1,Lzero,ntha,tha_pkg,Lspl,idum,iertmp)
+    th1pt(1) = thzero
+    call spvec(ict_eval,1,th1pt,1,fout,ntha,tha_pkg,Lspl,idum,iertmp)
+    Lzero = fout(1)
     ier=max(ier,iertmp)
-    call spvec(ict_eval,1,thzero,1,R(1),ntha,tha_pkg,Rspl,idum,iertmp)
+    call spvec(ict_eval,1,th1pt,1,fout,ntha,tha_pkg,Rspl,idum,iertmp)
+    R(1) = fout(1)
     ier=max(ier,iertmp)
-    call spvec(ict_eval,1,thzero,1,Z(1),ntha,tha_pkg,Zspl,idum,iertmp)
+    call spvec(ict_eval,1,th1pt,1,fout,ntha,tha_pkg,Zspl,idum,iertmp)
+    Z(1) = fout(1)
     ier=max(ier,iertmp)
 
     if(ier.gt.0) then

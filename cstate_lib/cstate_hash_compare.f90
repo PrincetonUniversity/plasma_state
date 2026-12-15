@@ -53,10 +53,10 @@ subroutine cstate_hash_compare(hlabel,hash1,hash2)
         describ='identical'
      endif
      if(maxmatch.gt.1) then
-        write(luntty,'(/" {set ",i1,"} ",a,1x,a" in states:")') &
+        write(luntty,'(/" {set ",i1,"} ",a,1x,a," in states:")') &
              ii,trim(hlabel),trim(describ)
      else
-        write(luntty,'(/1x,a,1x,a" in states:")') trim(hlabel),trim(describ)
+        write(luntty,'(/1x,a,1x,a," in states:")') trim(hlabel),trim(describ)
      endif
      do jj=1,nsss_cur
         if(imatch(jj).eq.ii) then

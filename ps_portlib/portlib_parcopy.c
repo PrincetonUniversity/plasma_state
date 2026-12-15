@@ -3,6 +3,7 @@
 #include "mpi.h" 
 #endif
 #include <stdio.h> 
+#include <unistd.h>
 #include <sys/types.h> 
 #include <sys/stat.h> 
 #include <fcntl.h> 
@@ -31,14 +32,8 @@
     cinput: input file name to be copied
     coutput: output file name; coutput can be the same as cinput
 */
-int F77NAME(portlib_parcopy)(npcopy_comm,myrank,rd_rank,wr_rank,cinput,coutput)
-     int *npcopy_comm;
-     int *myrank;
-     int *rd_rank;
-     int *wr_rank;
-
-     const char *cinput;
-     const char *coutput;
+int F77NAME(portlib_parcopy)(int *npcopy_comm, int *myrank, int *rd_rank,
+                            int *wr_rank, const char *cinput, const char *coutput)
 { 
   int mystatus, done, numread; 
 
@@ -148,7 +143,9 @@ int F77NAME(portlib_parcopy)(npcopy_comm,myrank,rd_rank,wr_rank,cinput,coutput)
 	  istat = MPI_Recv( buf, numread, MPI_BYTE, *rd_rank, 1003, new_comm, &status );
 	}
 #endif
-	write( outfd, buf, numread );
+	if (write( outfd, buf, numread ) < 0) {
+	  /* Historical behavior: a short or failed write does not abort the copy. */
+	}
       }
       else {
 	close( outfd );
@@ -162,14 +159,8 @@ int F77NAME(portlib_parcopy)(npcopy_comm,myrank,rd_rank,wr_rank,cinput,coutput)
 
 } 
 
-int F77NAME(portlib_parcopy_)(comm,myrank,rd_rank,wr_rank,cinput,coutput)
-     int *comm;
-     int *myrank;
-     int *rd_rank;
-     int *wr_rank;
-
-     const char *cinput;
-     const char *coutput;
-{ 
-  F77NAME(portlib_parcopy)(comm,myrank,rd_rank,wr_rank,cinput,coutput);
+int F77NAME(portlib_parcopy_)(int *comm, int *myrank, int *rd_rank, int *wr_rank,
+                             const char *cinput, const char *coutput)
+{
+  return F77NAME(portlib_parcopy)(comm,myrank,rd_rank,wr_rank,cinput,coutput);
 }

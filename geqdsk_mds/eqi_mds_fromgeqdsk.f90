@@ -211,6 +211,9 @@ subroutine eqi_mds_fromGeqdsk(filename, ihermite, inew_device, &
   real(r8), dimension(1) :: wkvec1,wkvec2,wkvec3
   real(r8), dimension(1,4) :: wkvec4
   real(r8), dimension(1,2) :: wkvec5
+  ! Length-1 copies so every zriddery call in this file passes the same ranks.
+  real(r8), dimension(1) :: zrx1, zrx2, zrx
+  real(r8), dimension(1,1) :: zrin, zrout
 
   ! bdy cond arrays
  
@@ -1038,9 +1041,14 @@ subroutine eqi_mds_fromGeqdsk(filename, ihermite, inew_device, &
      lmask(1)=.FALSE.
      tol=ctol*psi_test
 
-     call zriddery(1, lmask(1:1), psi_ok, psi_test, tol, ztol, &
-          eqi_mds_find_curv, psibdy_use, ifail, &
-          1, cbdy_use, 1, zerr, 1)
+     zrx1(1) = psi_ok
+     zrx2(1) = psi_test
+     zrin(1,1) = cbdy_use
+     call zriddery(1, lmask(1:1), zrx1, zrx2, tol, ztol, &
+          eqi_mds_find_curv, zrx, ifail, &
+          1, zrin, 1, zrout, 1)
+     psibdy_use = zrx(1)
+     zerr = zrout(1,1)
 
      if((ifail.ne.0).or.(zerr.ne.0.0_r8)) then
         call eqi_mds_fromg_err( &

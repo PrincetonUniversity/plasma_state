@@ -8,9 +8,7 @@
  
 #include "f77name.h"
  
-int F77NAME(crename)(fromname,toname)
-     char* fromname; /* name of file to rename */
-     char* toname;   /* name to rename it to */
+int F77NAME(crename)(char *fromname, char *toname)
 {
   int istat;
  

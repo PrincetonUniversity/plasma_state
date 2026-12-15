@@ -137,7 +137,7 @@ void testCxx(int argc, char* argv[]) {
     double gradRhoSq = sumGradRhoSq / sumJ;
     double vPrime = twoPi * dTh * sumJ;
     
-    printf("%3d %8f %8f %8f %10f %10f %10f\n", i, rho_eq[i], elong_eq[i],
+    printf("%3zu %8f %8f %8f %10f %10f %10f\n", i, rho_eq[i], elong_eq[i],
 	   q_eq[i], gradRho, gradRhoSq, vPrime);
   }
 
@@ -149,7 +149,7 @@ void testCxx(int argc, char* argv[]) {
   std::vector<double> qPrime_fine = ps.interp1d("q_eq", 1, rho_fine);
   printf("     rho      q      qPrime\n");
   for (size_t i = 0; i < rho_fine.size(); i++) {
-    printf("%d %f %f %f\n", i, rho_fine[i], q_fine[i], qPrime_fine[i]);
+    printf("%zu %f %f %f\n", i, rho_fine[i], q_fine[i], qPrime_fine[i]);
   }
 
   // testing 2d interpolation
@@ -158,7 +158,7 @@ void testCxx(int argc, char* argv[]) {
   std::vector<double> r_fine = ps.interp2d("r_geo", 0, 0, rho_fine, th_fine);
   printf("     rho      the     R\n");
   for (size_t i = 0; i < rho_fine.size(); i++) {
-    printf("%d %f %f %f\n", i, rho_fine[i], th_fine[i], r_fine[i]);
+    printf("%zu %f %f %f\n", i, rho_fine[i], th_fine[i], r_fine[i]);
   }
 }
 
